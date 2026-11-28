@@ -513,3 +513,39 @@ Append new entries at the bottom, with the date. See skill `log-work`.
   no jams in 20 pickups. AI endnote kept (user: keep it for now; removing it would break A201's credit rule).
 - **v42:** the Greek letter ω made PowerPoint fall back to Cambria, so the maths is in words. **v43:** page 7 gear
   drawings larger, page 9 card names shorter, diagram text bigger. Hand-in check v43: 0 FAIL, 1 WARN.
+
+## 42. Portfolio v44-v45: auto now, longer debrief, more lessons (2026-11-28)
+- **From the user's notes:** page 1 Brandon L. lead design (assembly, electrical). Page 2 debrief expanded; the autonomous
+  row says we needed more time to tune the autonomous and the localisation (not "not written in time"). "The flywheel only
+  touched one side of the pollen, so it left spinning" is **my explanation** of why one wheel gives backspin: to confirm.
+  Page 9: pills outlined (new `filled_last` option on `story` and `iterations` in `design/portfolio_style.py`); cards
+  V1 turret, V2 turret, V3 fixed, V4 rollers, each with one + and one − ("more parts" for V4 is my reading). Page 10:
+  rear camera expanded; gate hold and release (the servo spins and unlocks a lever, user); flower mechanism reasons
+  (user); pills outlined (v45). Page 14: shorter route picture; "Our autonomous now": one HIVE TIP then park (25 points),
+  consistent since Wollongong, run every match at this competition (user); full-width step table with "Running now?".
+  Page 15: 11 lessons and 10 risks with bold key words.
+- **Not done, waiting for the team:** a CAD picture of the counter rollers (page 9) and the gate (page 10); "the photo I
+  will give you" and "show the architecture of the entire design process, take it from the center" (unclear: asked).
+- Hand-in check v45: 0 FAIL, 1 WARN.
+
+## 43. Portfolio v46-v47: one box style, less bold, the team's drawings (2026-11-28)
+- **Outlines (user):** every box and version card now has the same thin grey outline (`design/portfolio_style.py`: the
+  black accent outline and the black outline on the last card are gone); every pill is outlined (`filled_last` defaults to
+  False). **Bold (user):** one key word per item: long bold phrases trimmed by hand, and the build now keeps only the first
+  bold span of up to 3 words in each paragraph (`one_bold` in `build_portfolio.py`). No bold inside version cards (v47).
+- **Drawings from the user** (inbox, 2026-11-28), white made see-through and trimmed, originals kept in
+  `assets/cad/screenshots/`: the counter roller shooter (page 9, V4 card); the robot with the folding blocker and the
+  servo-driven linear slide (page 10).
+- **Blocker (user, spoken):** first a folding blocker from a polycarbonate sheet; a servo-powered linear slide is more
+  stable and reliable and retracts low, so no high centre of gravity; not on the robot at Macquarie (time), on the robot at
+  nationals. "Linear block" read as the blocker on a linear slide: **to confirm**. Card cons "less stable" and "more parts"
+  are from that note and my reading. Page 10 renamed "Flower, gate, blocker"; the duplicate "How pollen moves through" box
+  was removed for the blocker.
+- Still no gate drawing. Hand-in check v47: 0 FAIL, 1 WARN.
+
+## 44. Portfolio v48: that drawing is the flower mechanism (2026-11-28)
+- **Correction (user):** the robot drawing from the inbox shows the **flower mechanism (match loader)**, not a folding blocker;
+  no drawing of a folding blocker exists. It is now `assets/cad/linework_light/flower/robot_flower_mechanism.png` (original in
+  `screenshots/flower/`) and sits in the page 10 flower mechanism box. Blocker V1 (folding) is text only; V2 keeps the linear
+  slide drawing. **Confirmed (user):** the blocker is driven by a servo on a linear slide. Decision 43's reading is corrected
+  by this entry. Hand-in check v48: 0 FAIL, 1 WARN.

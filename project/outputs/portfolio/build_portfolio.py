@@ -23,6 +23,50 @@ from design_system import _picture, _shape  # noqa: E402
 from pptx.enum.shapes import MSO_SHAPE  # noqa: E402
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN  # noqa: E402
 
+# ---------------------------------------------------------------- bold rule (user, 2026-11-28)
+import re as _re  # noqa: E402
+import portfolio_style as _ps  # noqa: E402
+
+_BOLD = _re.compile(r"\*\*(.+?)\*\*")
+
+
+def one_bold(text):
+    """Bold only key words: keep the first bold span of at most 3 words in a paragraph and unbold the rest."""
+    kept = []
+
+    def keep(m):
+        if not kept and len(m.group(1).split()) <= 3:
+            kept.append(m.group(1))
+            return m.group(0)
+        return m.group(1)
+    return _BOLD.sub(keep, text)
+
+
+def _bold_rule(paras):
+    if isinstance(paras, str):
+        return one_bold(paras)
+    out = []
+    for p in paras:
+        if isinstance(p, str):
+            out.append(one_bold(p))
+        elif isinstance(p, dict) and isinstance(p.get("text"), str):
+            out.append({**p, "text": one_bold(p["text"])})
+        else:
+            out.append(p)
+    return out
+
+
+_write = _ps.write
+
+
+def _write_one_bold(slide, r, paras, *a, **kw):
+    return _write(slide, r, _bold_rule(paras), *a, **kw)
+
+
+_ps.write = _write_one_bold
+write = _write_one_bold
+
+
 A = ROOT / "project" / "assets"
 # team's line drawings recoloured to the page: white lines on dark, or dark lines on a light theme
 LW = A / "cad" / ("linework_page" if THEME == "dark" else "linework_light")
@@ -135,7 +179,7 @@ def p01_team(doc):
     p = doc.page("Meet the team")
     top, bottom = p.rows(p.area, 1.5, 1)
     # one column per subteam, lead at the top (user, 2026-11-11): the grid fills row by row, so the lists run across
-    design = [("Brandon L.", "Lead assembly", "electrical, design"), ("Ethan B.", "Assembly", ""),
+    design = [("Brandon L.", "Lead design", "assembly, electrical"), ("Ethan B.", "Assembly", ""),
               ("Ryan T.", "CAD", "driver"), ("Lucas T.", "CAD", "assembly")]
     code = [("Isaac H.", "Lead programming", "electrical, design, manufacturing"), ("Ivy W.", "Programming", "HR"),
             ("Tina X.", "Programming", "strategy, scouting, assembly"), ("Jemima C.", "Programming", "scouting")]
@@ -178,38 +222,48 @@ def p01_team(doc):
 
 def p02_season(doc):
     p = doc.page("Our season")
-    top, deb, bottom = p.rows(p.area, 205, 330, 180)
+    top, deb, bottom = p.rows(p.area, 192, 408, 114)
     tl = p.box(top, "2026-2027 season timeline")
     r1, r2 = p.rows(tl.content, 1, 0.8)
-    tl.timeline(r1, [("15 Sep", "Schedule", "everyone adds when they are free"),
+    tl.timeline(r1, [("15 Sep", "Schedule", "free times"),
                      ("18 Sep", "First meeting", "subteams chosen"),
                      ("10 Oct", "Refocus", "turret cut"),
-                     ("26 Oct-1 Nov", "Swerve built", "goBILDA parts arrive"),
+                     ("26 Oct-1 Nov", "Swerve built", "parts arrive"),
                      ("13 Nov", "Wollongong", "Think Award")])
     tl.timeline(r2, [("29 Nov", "Macquarie", "second event"),
                      ("5-6 Dec", "Macquarie", "nationals"),
                      ("28 Apr-1 May", "Worlds", "if we qualify")], dashed=True)
     d = p.box(deb, "Wollongong debrief: 6 matches, 2 wins, 3 losses, 1 tie, 7th of 10, Think Award", accent=True)
-    d.table(d.content, [["Problem", "Cause", "What we changed"],
-                        ["Shooter backspin: 1 in 4 shots went in", "no counter rollers",
-                         "rebuilt the shooter with counter rollers geared to the flywheel: now 3-4 in 4 (page 9)"],
-                        ["Brownouts and electrical issues", "poor coordination of which batteries we used",
-                         "batteries numbered and charged in rotation; all wiring redone for room and easier "
-                         "debugging; every connector hot-glued"],
-                        ["High friction in our subsystems", "belts and pods turning stiffly",
-                         "WD-40 and new belt sizes in the transition; silicone grease in the swerve pods"],
-                        ["No autonomous", "not written in time", "we wrote and ran our route (page 14)"]],
-            col_weights=[1.15, 1.05, 2.0])
+    d.table(d.content, [["Problem", "Why it happened", "What we changed"],
+                        ["**No autonomous.** We started every match with 0 auto points",
+                         "We needed more time to **tune the autonomous** and to **tune our localisation**. The robot can "
+                         "only drive a route accurately once the odometry pods, the camera and the filter agree on where it "
+                         "is, and we had not finished that",
+                         "We tuned the localisation, ran the route in our simulator first (page 12), then started with "
+                         "**one HIVE TIP and park**. We have done this consistently since (page 14)"],
+                        ["**Shooter backspin.** Only **1 in 4** shots went in",
+                         "The flywheel only touched one side of the pollen, so it left spinning. We had **no counter "
+                         "rollers**",
+                         "Rebuilt the shooter with **2 counter rollers** geared to the flywheel's surface speed: now "
+                         "**3-4 in 4** (page 9)"],
+                        ["**Brownouts** and electrical issues. The swerve was inconsistent",
+                         "Poor coordination of which **batteries** we used; cramped wiring that was hard to check; "
+                         "connectors that vibration could shake loose",
+                         "Batteries numbered and charged in rotation; **all wiring redone** with more room, easier to see "
+                         "and debug; every connector **hot-glued**"],
+                        ["**High friction.** Mechanisms turned stiffly",
+                         "Belts in the transition and the swerve pods were not running freely",
+                         "**WD-40** and new belt sizes in the transition; **silicone grease** in the swerve pods"]],
+            col_weights=[1.05, 1.5, 1.6])
     l, r = p.cols(bottom, 1, 1)
     g = p.box(l, "Goals for Macquarie")
     g.text(g.content, ["- Qualify for nationals",
                        "- Run our autonomous every match",
-                       "- Keep 3-4 in 4 shots in matches",
-                       "- No brownouts"])
+                       "- Keep 3-4 in 4 shots in, with no brownouts"])
     s = p.box(r, "Our season goals")
-    s.text(s.content, ["- Win nationals and qualify for the FTC World Championship",
-                       "- Be a strong contender for the Design, Control and Innovate awards",
-                       "- Keep teaching Darkinjung students and spread FIRST"])
+    s.text(s.content, ["- Win nationals and qualify for Worlds",
+                       "- Contend for the Design, Control and Innovate awards",
+                       "- Keep teaching Darkinjung students"])
 
 
 def p03_outreach(doc):
@@ -224,8 +278,8 @@ def p03_outreach(doc):
                         ("What they learn", "They built robots for this year's **VEX IQ** game and learnt how to "
                                             "build, how to code, how to do interviews and how to write portfolios."),
                         ("Impact", "Students from our sessions formed their own teams and competed for the first "
-                                   "time. With our help they won **Skills**, **Teamwork Champion** and "
-                                   "**Excellence** awards.")])
+                                   "time. With our help they won Skills, Teamwork Champion and "
+                                   "Excellence **awards**.")])
     d = p.box(mid, "Round Square International Conference")
     ds, dp = p.cols(d.content, 1.15, 1)
     d.picture(dp, PHOTOS / "round_square_rsic_2026.jpg",
@@ -347,7 +401,7 @@ def p06_robot(doc):
                labels=[(0.16, 0.62, "in", 0.04, 0.3), (0.4, 0.55, "up", 0.62, 0.9), (0.65, 0.25, "out", 0.92, 0.1)],
                caption="In at the front, up the transition, out of the rear shooter")
     k = p.box(r, "Design choices", accent=True)
-    k.text(k.content, ["- A **very small frame perimeter**, so defence is easier to avoid",
+    k.text(k.content, ["- A very **small frame** perimeter, so defence is easier to avoid",
                        "- **Swerve drive:** we move in any direction and can lock the wheels in an X",
                        "- A **rear-facing shooter**, so we can launch straight after collecting along the wall",
                        "- A **light robot**, 6.5 kg, so it moves more efficiently"])
@@ -440,29 +494,28 @@ def p09_shooter(doc):
     needs(p, nd, "Launch pollen into the upward cell the same way every time, from anywhere on the field.")
     it = p.box(top, "What we tried")
     it.iterations(it.content, [
-        ("Turret 2025-26", None, "", ["aims without turning"], ["months of tuning"]),
-        ("Turret 2026-27", TU / "turret_iso_rotation_highlight.png",
-         "Line drawing of this season's turret design with the turntable highlighted", [],
-         ["weight and space", "no time"]),
-        ("Fixed shooter", SHL, "Exploded line drawing of our fixed rear shooter", ["fewer parts"],
-         ["backspin"]),
-        ("Counter rollers", None, "", ["no backspin", "3-4 in 4 shots in"], [])])
+        ("V1 Turret", None, "", ["aims without turning"], ["months of tuning"]),
+        ("V2 Turret", TU / "turret_iso_rotation_highlight.png",
+         "Line drawing of this season's turret design with the turntable highlighted", ["aims without turning"],
+         ["no time to build"]),
+        ("V3 Fixed", SHL, "Exploded line drawing of our fixed rear shooter", ["fewer parts"], ["backspin"]),
+        ("V4 Rollers", SH / "shooter_counter_rollers.png", "Line drawing of our new shooter with the counter rollers",
+         ["no backspin"], ["more parts"])], filled_last=False)
     l, r = p.cols(mid, 0.9, 1.25)
     w = p.box(l, "Why a fixed rear shooter")
     w.text(w.content, ["- No turret: time for the swerve and a consistent robot",
                        "- Less fixing at competitions, so more reliable",
                        "- Quicker to assemble, so time for other things",
-                       "- Swerve makes the **whole robot a moving turret**",
+                       "- Swerve makes the whole robot a **moving turret**",
                        "- X-lock holds us in place while we shoot"])
     c = p.box(r, "Counter roller shooter (after Wollongong)", accent=True)
     c.story(c.content, [("Problem", "Backspin: **1 in 4** shots went in."),
-                        ("Fix", "A **63.5 mm** flywheel and **2 counter rollers** (27 mm) at the back, geared so their "
-                                "surfaces match. Now **3-4 in 4** shots go in per run."),
-                        ("Maths", "Same surface speed, so the rollers spin **63.5 ÷ 27 ≈ 2.35×** faster.")
-                        ])  # team result (3-4 in 4), 2026-11-28
+                        ("Fix", "A 63.5 mm flywheel and **2 counter rollers** (27 mm) at the back, geared so their "
+                                "surfaces match. Now 3-4 in 4 shots go in per run."),
+                        ("Maths", "Same surface speed, so the rollers spin **63.5 ÷ 27 ≈ 2.35×** faster.")],
+            filled_last=False)
     choices(p, ch, [
-        ["Aiming", "A fixed shooter (page 13)", "A turret",
-         "Short on time and parts, so we cut the least necessary part"],
+        ["Aiming", "A fixed shooter (page 13)", "A turret", "Short on time and parts, so we cut the least necessary part"],
         ["Hood", "A moving hood", "A fixed hood", "Shoot from anywhere: 33.6 to 67 degrees"],
         ["Backspin", "Counter rollers", "No counter rollers", "Backspin cost us shots at Wollongong"]])
     t = p.box(bottom, "Tests on the robot")
@@ -471,31 +524,43 @@ def p09_shooter(doc):
 
 
 def p10_loader(doc):
-    p = doc.page("Flower, gate, camera")
-    nd, top, mid, bottom, ch = p.rows(p.area, 64, 248, 150, 147, 105)
-    needs(p, nd, "Get pollen out of the flower, hold it until the shot is ready and find the goal.")
-    l, r = p.cols(top, 1.3, 1)
-    m = p.box(l, "Flower mechanism", accent=True)
-    m.story(m.content, [("Inspiration", "Another team's **match loader** design in VEX **Push Back** got pollen out of "
-                                        "a container quickly."),
-                        ("Our version", "Four of us competed in Push Back, so we used that experience to design our "
-                                        "own version for the flower."),
-                        ("Result", "It empties the flower really well, in under a second.")])
-    b = p.box(r, "Gate")
-    b.text(b.content, ["The gate stops pollen going into the shooter until the shot is ready. It uses 1 Axon servo."])
-    c = p.box(mid, "Rear camera")
-    c.text(c.content, ["- One camera, on the back, running **PhotonVision**",
-                       "- It reads the AprilTags so we know where we are and where the goal is (page 13)",
-                       "- It works on the robot"])
-    h = p.box(bottom, "How we hold and release pollen")
-    l3, r3 = p.cols(h.content, 1, 1.4)
-    h.picture(l3, TR / "transition_front.png", "Front line drawing of the intake and transition")
-    h.text(r3, ["- **Collect:** the intake pulls in up to 4 pollen",
-                "- **Hold:** pollen waits while the robot aims",
-                "- **Release:** pollen only feeds once aim, flywheel speed and hood have all been ready for "
-                "**0.1 s**"])
+    p = doc.page("Flower, gate, blocker")
+    nd, top, row2, blk, ch = p.rows(p.area, 64, 200, 150, 168, 132)
+    needs(p, nd, "Get pollen out of the flower, hold it until the shot is ready, find the goal and block shots.")
+    m = p.box(top, "Flower mechanism")
+    ml, mr = p.cols(m.content, 1, 1.15)
+    m.story(ml, [("Inspiration", "Another team's **match loader** in VEX Push Back got pollen out of a container "
+                                 "quickly."),
+                 ("Our version", "Four of us competed in Push Back, so we designed our own version. It empties the "
+                                 "flower in **under a second**.")])
+    m.picture(mr, LW / "flower" / "robot_flower_mechanism.png",
+              "Line drawing of the robot with the flower mechanism folded out at the front",
+              "Our flower mechanism, at the front of the robot")
+    l, r = p.cols(row2, 1, 1.15)
+    g = p.box(l, "Gate: hold and release")
+    g.text(g.content, ["- **Hold:** a lever blocks the pollen while we aim",
+                       "- **Release:** the gate servo spins and unlocks the lever",
+                       "- It opens once the shot has been ready for **0.1 s**"])
+    c = p.box(r, "Rear camera")
+    c.text(c.content, ["- Runs **PhotonVision** on the back of the robot",
+                       "- Reads the **AprilTags** to find our position by trigonometry",
+                       "- Faces the same way as the shooter, towards the **goal**",
+                       "- The **Kalman filter** corrects the odometry with it (page 13)"])
+    b = p.box(blk, "Blocker: on the robot at nationals")
+    bl, br = p.cols(b.content, 1.3, 1)
+    b.iterations(bl, [
+        ("V1 Folding", None, "", ["one polycarbonate sheet"], ["less stable"]),
+        ("V2 Linear", LW / "blocker" / "blocker_linear_slide.png",
+         "Line drawing of the blocker: a linear slide driven by a servo",
+         ["more reliable"], ["more parts"])])
+    b.text(br, ["We first planned a **folding** blocker from a polycarbonate sheet.",
+                "A **servo-driven** linear slide is more stable and reliable, and it retracts low, so the robot "
+                "does not get a high centre of gravity.",
+                "Short on **time**, so it is not on the robot here. It will be at nationals."])
     choices(p, ch, [["Flower mechanism", "Our own version of a Push Back match loader", "Side vertical intake wheels",
-                     "Match loaders were proven at getting pollen out of a container"]])
+                     "Fast enough and easier to use. It uses **gravity**, so it lowers the pollen as fast as it falls "
+                     "and is not limited by roller speed. It is simpler: a single-stage intake instead of bevel "
+                     "gears driving a vertical roller"]])
 
 
 # ---------------------------------------------------------------- 11-15: control, software, aim, auto, tests
@@ -581,10 +646,10 @@ def p13_aim(doc):
               "Diagram: an aim vector runs from the goal to where the robot will be in 0.4 seconds; the robot turns so "
               "its rear shooter points along it")
     f = p.box(b, "Why 0.4 s ahead")
-    f.text(f.content, ["We draw the aim vector from the goal to where the robot **will be 0.4 s from now**, not where "
+    f.text(f.content, ["We draw the aim vector from the goal to where the robot will be **0.4 s** from now, not where "
                        "it is.",
                        "By the time we read the sensors and send a command, it is already a new loop. Aiming ahead "
-                       "(feedforward) makes us **more accurate while moving**."])
+                       "(feedforward) makes us more **accurate** while moving."])
     choices(p, ch, [["Working out the shot", "A lookup table of measured shots", "A gravity solver",
                      "A solver needs very advanced maths with many unknowns. We needed 3-4 in 4 shots in the time we had, "
                      "so measuring shots was our best answer"]])
@@ -595,50 +660,68 @@ def p13_aim(doc):
 
 def p14_auto(doc):
     p = doc.page("Autonomous")
-    l, r = p.cols(p.area, 1.6, 1)
-    rt = p.box(l, "Our autonomous route", accent=True)
+    top, steps, bottom = p.rows(p.area, 250, 282, 182)
+    l, r = p.cols(top, 1.05, 1)
+    rt = p.box(l, "Our full route", accent=True)
     rt.picture(rt.content, A / "auto" / "auto_path_team.png",
                "Our autonomous path drawn in yellow on the field: from the start to a flower, a curve to the "
                "shooting position, back to the flower, then to the loading zone",
-               "Our autonomous path on the field")
-    a, b2 = p.rows(r, 1.7, 0.9)
-    s1 = p.box(a, "Each step")
-    s1.table(s1.content, [["No.", "What we do", "Pts"],
-                          ["1", "Shoot, causing a HIVE TIP", "20"],
-                          ["2", "Get pollen from the flower", "0"],
-                          ["3", "Go to the shooting position on the other side", "0"],
-                          ["4", "Shoot", "0"],
-                          ["5", "Collect pollen from the flower", "0"],
-                          ["6", "Shoot, causing a HIVE TIP", "20"],
-                          ["7", "Park in our loading zone", "5"],
-                          ["", "Planned total", "45"]], col_weights=[0.8, 2.7, 1.0])
-    st = p.box(b2, "Status")
-    st.text(st.content, ["- We had no autonomous at Wollongong",
-                         "- We have since written and run this route, and it is very consistent",
-                         "- It uses the same position tracking as auto-aim (page 13)"])
+               "The full route we are building towards")
+    st = p.box(r, "Our autonomous now")
+    st.text(st.content, ["- We had **no autonomous** at Wollongong",
+                         "- Since then we run one HIVE TIP, then park, worth **25 points**",
+                         "- It works **very consistently**, and we run it every match at this competition",
+                         "- Next: the full route, worth **45 points**"])
+    s1 = p.box(steps, "Each step")
+    s1.table(s1.content, [["No.", "What we do", "Points", "Running now?"],
+                          ["1", "Shoot our preloaded pollen, causing a HIVE TIP", "20", "YES"],
+                          ["2", "Get pollen from the flower", "0", "next"],
+                          ["3", "Go to the shooting position on the other side", "0", "next"],
+                          ["4", "Shoot", "0", "next"],
+                          ["5", "Collect pollen from the flower", "0", "next"],
+                          ["6", "Shoot, causing a HIVE TIP", "20", "next"],
+                          ["7", "Park in our loading zone", "5", "YES"],
+                          ["", "Now: steps 1 and 7 / full route", "25 / 45", ""]],
+             col_weights=[0.5, 3.2, 0.9, 1.1], status_col=3)
+    l, r = p.cols(bottom, 1, 1)
+    h = p.box(l, "How it works")
+    h.text(h.content, ["- It uses the same **localisation** as auto-aim: odometry pods, the rear camera and the Kalman "
+                       "filter (page 13)",
+                       "- We run each route in our **simulator** before the robot (page 12)"])
+    w = p.box(r, "Why we start with a tip and park")
+    w.text(w.content, ["- A HIVE TIP is the biggest score in auto (20) and parking adds 5",
+                       "- A short route is **reliable** while we finish tuning the full one"])
 
 
 def p15_tests(doc):
     p = doc.page("Lessons and risks")
-    top, bot, foot = p.rows(p.area, 380, 280, 24)
+    top, bot, foot = p.rows(p.area, 372, 306, 24)
     a = p.box(top, "Lessons and what we changed", accent=True)
     a.table(a.content, [["What we learned", "What we changed"],
-                        ["A turret cost us months last season", "this season the drivetrain aims"],
-                        ["Time ran short in October", "we cut the least necessary part and made the rest consistent"],
-                        ["Backspin makes shots inconsistent", "counter rollers geared to the flywheel: 1 in 4 to 3-4 in 4"],
-                        ["Brownouts came from not coordinating our batteries", "numbered batteries, charged in rotation"],
-                        ["Vibration can pull connectors out in a match", "every connector is hot-glued"],
-                        ["Messy wiring is hard to debug", "we redid all the wiring with more room"],
-                        ["Friction slows our subsystems", "WD-40 and new belts in the transition; grease in the pods"],
-                        ["Exams and outreach changed what a week could fit", "we plan each week around them"]],
+                        ["A **turret** cost us months last season", "this season the **drivetrain aims**"],
+                        ["**Time** ran short in October", "we cut the **least necessary part** and made the rest consistent"],
+                        ["**Backspin** makes shots inconsistent", "**counter rollers**: 1 in 4 to 3-4 in 4"],
+                        ["An **autonomous** needs time to tune", "start **simple** (tip and park), then build up"],
+                        ["**Localisation** must be right before the auto", "tune odometry, camera and filter **together**"],
+                        ["**Brownouts** came from not coordinating batteries", "**numbered batteries**, charged in rotation"],
+                        ["**Vibration** can pull connectors out", "every connector is **hot-glued**"],
+                        ["**Messy wiring** is hard to debug", "we **redid all the wiring** with more room"],
+                        ["**Friction** slows our subsystems", "**WD-40**, new belts and **grease** in the pods"],
+                        ["**Simulation** finds bugs before the robot", "aiming 12 degrees short was fixed in the simulator"],
+                        ["**Exams and outreach** change what a week fits", "we **plan each week** around them"]],
             col_weights=[1.4, 1.5])
     n = p.box(bot, "Risks and how we reduce them")
     n.table(n.content, [["Risk", "How we reduce it"],
-                        ["Simulation is not the real robot", "the code refuses to feed until the shooter is calibrated"],
-                        ["Flat battery changes the shot", "feedforward scaled by battery voltage"],
-                        ["Defence pushes us off our spot", "X-lock: pushed in testing, the robot did not move"],
-                        ["Pollen jams in the intake", "no jams in 20 pickups in testing"],
-                        ["A connector comes loose mid-match", "hot glue on every connector"]],
+                        ["**Simulation** is not the real robot", "the code refuses to feed until the shooter is calibrated"],
+                        ["A **flat battery** changes the shot", "feedforward scaled by battery voltage"],
+                        ["**Brownouts** in a match", "batteries numbered, charged in rotation and checked"],
+                        ["A **connector** comes loose", "hot glue on every connector"],
+                        ["**Defence** pushes us off our spot", "**X-lock**: pushed in testing, the robot did not move"],
+                        ["**Pollen jams** in the intake", "no jams in 20 pickups in testing"],
+                        ["A **swerve pod** fails", "we can swap a pod in **3 minutes**"],
+                        ["**Localisation drifts**", "the camera and Kalman filter correct the odometry"],
+                        ["The **autonomous** misses", "a short, tested route first; simulated before the robot"],
+                        ["**Backspin** comes back", "counter rollers geared to the flywheel"]],
             col_weights=[1, 1.5])
     write(p.slide, foot, [{"text": ENDNOTE, "size": 10, "colour": MUTED, "after": 0}], sizes=p.sizes)
 

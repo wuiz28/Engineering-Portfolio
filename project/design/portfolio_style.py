@@ -314,7 +314,7 @@ class Box:
     def __init__(self, page, rect, title=None, accent=False):
         self.page, self.rect, self.title, self.accent = page, rect, title, accent
         slide = page.slide
-        _shape(slide, MSO_SHAPE.RECTANGLE, rect, None, STROKE if accent else LINE, 1.5 if accent else 1.0)
+        _shape(slide, MSO_SHAPE.RECTANGLE, rect, None, LINE, 1.0)   # one style for all boxes (user, 2026-11-28)
         inner = rect.inset(PAD)
         top = inner.y
         if title:
@@ -389,13 +389,13 @@ class Box:
             y += h + gap
         return out
 
-    def story(self, r, items):
+    def story(self, r, items, filled_last=False):
         """Challenge -> solution: items = [(label, text)]. Each label is a yellow pill (the cover's 'FTC' pill), the
         last one filled, earlier ones outlined. Returns the rects; spare space stays at the bottom."""
         y, out = r.y, []
         ph = SMALL * 1.9
         for k, (label, body) in enumerate(items):
-            last = k == len(items) - 1
+            last = k == len(items) - 1 and filled_last
             pill(self.page.slide, Rect(r.x, y, pill_width(label), ph), label, filled=last, sizes=self.page.sizes)
             bh = text_height([body], BODY, r.w)
             self.write(Rect(r.x, y + ph + 0.35 * G, r.w, bh), [body])
@@ -405,7 +405,7 @@ class Box:
             self.page.problems.append(f"story needs {y - r.y:.0f} pt but has {r.h:.0f} pt")
         return out
 
-    def iterations(self, r, items, arrow_gap=None):
+    def iterations(self, r, items, arrow_gap=None, filled_last=False):
         """Versions in a row: items = [(name, picture or None, alt, pros, cons)]; name in a pill, pros green '+',
         cons red minus; yellow arrows between; the last (kept) card has the yellow outline."""
         ag = arrow_gap or 2.2 * G
@@ -414,11 +414,11 @@ class Box:
         for i, (name, pic, alt, pros, cons) in enumerate(items):
             c = Rect(r.x + i * (cw + ag), r.y, cw, r.h)
             last = i == n - 1
-            _shape(self.page.slide, MSO_SHAPE.RECTANGLE, c, None, STROKE if last else LINE, 1.5 if last else 1.0)
+            _shape(self.page.slide, MSO_SHAPE.RECTANGLE, c, None, LINE, 1.0)   # same outline on every card
             inner = c.inset(0.6 * G)
             ph = SMALL * 1.9
             pw = min(inner.w, pill_width(name))
-            pill(self.page.slide, Rect(inner.x + (inner.w - pw) / 2, inner.y, pw, ph), name, filled=last,
+            pill(self.page.slide, Rect(inner.x + (inner.w - pw) / 2, inner.y, pw, ph), name, filled=last and filled_last,
                  sizes=self.page.sizes)
             paras = [{"text": "+ " + p, "colour": PRO, "after": 2} for p in pros] + \
                     [{"text": "− " + x, "colour": CON, "after": 2} for x in cons]

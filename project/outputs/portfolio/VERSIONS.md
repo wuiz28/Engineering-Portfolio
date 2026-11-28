@@ -49,3 +49,8 @@
 | portfolio_v41.pptx | 2026-11-28 | v41: team's 28 Nov notes: roles, Wollongong debrief and Macquarie goals on page 2, what each subsystem needs to do, swerve versions, counter roller shooter, swerve code, simulator, new auto-aim with vector diagram, lookup table, rear camera only, no beam sensors, new lessons |
 | portfolio_v42.pptx | 2026-11-28 | v42: v41 with the counter roller maths in words (no Greek letter, so no fallback font) |
 | portfolio_v43.pptx | 2026-11-28 | v43: v42 with bigger page 7 gear drawings, shorter page 9 card names and a clearer auto-aim diagram |
+| portfolio_v44.pptx | 2026-11-28 | v44: Brandon lead design; longer Wollongong debrief; page 9 outlined pills and V1-V4 cards; page 10 camera, gate release and flower reasons; page 14 current auto (tip and park) and wider steps; more lessons and risks with bold key words |
+| portfolio_v45.pptx | 2026-11-28 | v45: v44 with the page 10 pills outlined like page 9 |
+| portfolio_v46.pptx | 2026-11-28 | v46: one outline style for every box, all pills outlined, one bold key word per item, counter roller shooter drawing (page 9), blocker for nationals: folding then linear slide (page 10) |
+| portfolio_v47.pptx | 2026-11-28 | v47: v46 without bold inside the blocker cards |
+| portfolio_v48.pptx | 2026-11-28 | v48: the drawing is the flower mechanism (page 10); blocker V1 folding has no drawing |

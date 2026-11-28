@@ -222,3 +222,7 @@ Append new entries at the bottom, with the date. See skill `log-work`.
   electrical and design; Ethan assembly. Say "poor coordination of which batteries we used", never "bad battery
   management". No beam sensors on the robot; rear camera only (PhotonVision). The robot uses a lookup table, not a
   gravity solver. No new photos needed. Keep the AI endnote for now.
+- (2026-11-28, later) Brandon L. is lead design. Pills should be outlined black, not yellow. Bold key words in tables.
+  Always render and look at pages before handing over. Own designs only, no pictures from online.
+- (2026-11-28, later) One outline style for all boxes (thin grey); pills outlined. Bold only one key word per item, never
+  whole phrases. Blocker: folding polycarbonate first, then a servo-powered linear slide, on the robot at nationals.
